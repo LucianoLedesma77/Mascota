@@ -20,7 +20,7 @@ class FallingObject:
         pygame.draw.rect(screen, COLOR_WHITE, self.rect)
 
 class Minigame:
-    def __init__(self, roxy):
+    def __init__(self, roxy, font):
         self.roxy = roxy
         self.active = False
         self.score = 0
@@ -33,7 +33,7 @@ class Minigame:
         self.player_x = SCREEN_WIDTH // 2 - self.player_width // 2
         self.player_y = SCREEN_HEIGHT - 50
         self.player_rect = pygame.Rect(self.player_x, self.player_y, self.player_width, self.player_height)
-        self.font = pygame.font.Font(FONT_PATH, 36)
+        self.font = font
 
     def start(self):
         self.active = True
@@ -91,5 +91,5 @@ class Minigame:
     def end_game(self):
         self.active = False
         self.roxy.coins += self.score
-        self.roxy.happiness = min(MAX_STAT_VALUE, self.roxy.happiness + self.score // 2)
+        self.roxy.morale = min(MAX_STAT_VALUE, self.roxy.morale + self.score // 2)
         print(f"Minijuego terminado. Puntuación: {self.score}")

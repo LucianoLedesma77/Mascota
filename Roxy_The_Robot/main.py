@@ -2,31 +2,39 @@
 import pygame
 import sys
 from roxy_class import Roxy
-from ui_manager import draw_hud, Button
+from ui_manager import draw_hud, Button, DropdownMenu, draw_task_screen
 from save_manager import save_game
+from constants import *
+from minigame import Minigame
+from shop_manager import Shop
 
 pygame.init()
-SCREEN_WIDTH, SCREEN_HEIGHT = 800, 600
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption("Roxy - Tu Compañera Interactiva")
 clock = pygame.time.Clock()
 
 try:
-    font_small = pygame.font.Font("assets/fonts/VCR_OSD_MONO.ttf", 18)
-    font_medium = pygame.font.Font("assets/fonts/VCR_OSD_MONO.ttf", 24)
+    font_small = pygame.font.Font(FONT_PATH, 18)
+    font_medium = pygame.font.Font(FONT_PATH, 24)
+    font_large = pygame.font.Font(FONT_PATH, 36)
+    font_dialogue = pygame.font.Font(FONT_PATH, 20)
 except FileNotFoundError:
-    print("Error: Fuente no encontrada. Usando fuente por defecto.")
+    print("Error: Font not found. Using default font.")
     font_small = pygame.font.SysFont(None, 24)
     font_medium = pygame.font.SysFont(None, 32)
+    font_large = pygame.font.SysFont(None, 48)
+    font_dialogue = pygame.font.SysFont(None, 28)
 
-COLOR_BG = (25, 35, 45)
-COLOR_WHITE = (255, 255, 255)
 
-roxy = Roxy()
+roxy = Roxy(font_dialogue)
 buttons = {
     "recharge": Button(50, 530, 200, 50, "Recargar", font_medium),
     "maintenance": Button(550, 530, 200, 50, "Mantenimiento", font_medium),
 }
+game_menu = DropdownMenu(300, 20, 200, 50, font_medium, ["Minijuego", "Tienda", "Tareas"])
+minigame = Minigame(roxy, font_large)
+shop = Shop(roxy, font_medium)
+task_screen_active = False
 
 # --- NUEVAS VARIABLES PARA EL DIÁLOGO ---
 dialogue_buttons = []
@@ -35,6 +43,7 @@ dialogue_buttons = []
 from evolution_manager import check_daily_evolution
 
 def main_loop():
+    global task_screen_active
     running = True
     # Comprobar la evolución diaria al iniciar
     if check_daily_evolution(roxy):
@@ -54,6 +63,18 @@ def main_loop():
                 running = False
 
             if event.type == pygame.MOUSEBUTTONDOWN:
+                selected_option = game_menu.handle_click(mouse_pos)
+                if selected_option == "Minijuego":
+                    minigame.start()
+                    roxy.task_manager.check_task_completion("play_minigame", minigame_played=True)
+                elif selected_option == "Tienda":
+                    shop.toggle()
+                elif selected_option == "Tareas":
+                    task_screen_active = not task_screen_active
+
+                if shop.active:
+                    shop.handle_click(mouse_pos)
+
                 # Interacciones con botones principales
                 if buttons["recharge"].is_clicked(event):
                     roxy.recharge()
@@ -81,19 +102,32 @@ def main_loop():
         for button in dialogue_buttons:
             button.check_hover(mouse_pos)
 
+        if minigame.active:
+            minigame.handle_input()
+
         roxy.update(dt)
+        minigame.update(dt)
 
         screen.fill(COLOR_BG)
 
-        draw_hud(screen, roxy, font_small, font_medium)
-        for button in buttons.values():
-            button.draw(screen)
+        if minigame.active:
+            minigame.draw(screen)
+        else:
+            draw_hud(screen, roxy, font_small, font_medium)
+            for button in buttons.values():
+                button.draw(screen)
 
-        # Dibujar diálogo si está activo
-        if roxy.current_dialogue:
-            draw_dialogue()
+            # Dibujar diálogo si está activo
+            if roxy.current_dialogue:
+                draw_dialogue()
 
-        roxy.draw(screen)
+            roxy.draw(screen)
+            game_menu.draw(screen)
+            if shop.active:
+                shop.draw(screen)
+            if task_screen_active:
+                draw_task_screen(screen, roxy.task_manager, font_medium)
+
 
         pygame.display.flip()
 

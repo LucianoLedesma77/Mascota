@@ -6,25 +6,25 @@ COSMETICS = {
     "hat": {
         "name": "Sombrero",
         "price": 25,
-        "image": "assets/cosmetics/hat.png"
+        "image": "Roxy_The_Robot/assets/cosmetics/hat.png"
     },
     "sunglasses": {
         "name": "Gafas de Sol",
         "price": 30,
-        "image": "assets/cosmetics/sunglasses.png"
+        "image": "Roxy_The_Robot/assets/cosmetics/sunglasses.png"
     },
     "scarf": {
         "name": "Bufanda",
         "price": 20,
-        "image": "assets/cosmetics/scarf.png"
+        "image": "Roxy_The_Robot/assets/cosmetics/scarf.png"
     }
 }
 
 class Shop:
-    def __init__(self, roxy):
+    def __init__(self, roxy, font):
         self.roxy = roxy
         self.items = COSMETICS
-        self.font = pygame.font.Font(FONT_PATH, 24)
+        self.font = font
         self.item_rects = {}
         self.active = False
 

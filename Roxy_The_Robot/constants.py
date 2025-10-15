@@ -1,0 +1,22 @@
+import pygame
+
+# --- Screen Dimensions ---
+SCREEN_WIDTH, SCREEN_HEIGHT = 800, 600
+
+# --- Colors ---
+COLOR_WHITE = (255, 255, 255)
+COLOR_BLACK = (0, 0, 0)
+COLOR_BG = (25, 35, 45)
+COLOR_BAR_BG = (50, 60, 70)
+COLOR_MORALE = (52, 152, 219)
+COLOR_CHARGE = (241, 196, 15)
+COLOR_MAINTENANCE = (231, 76, 60)
+COLOR_BUTTON = (41, 128, 185)
+COLOR_BUTTON_HOVER = (52, 152, 219)
+
+# --- Fonts ---
+FONT_PATH = "Roxy_The_Robot/assets/fonts/VCR_OSD_MONO.ttf"
+
+# --- Stats ---
+MAX_STAT_VALUE = 100
+STAT_DECAY_INTERVAL = 10000 # ms
